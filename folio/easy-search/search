@@ -1,0 +1,8 @@
+#!/bin/sh
+# Folio has no command for its search, so press its shortcut, /, for the user.
+# Only while Folio has the keyboard: otherwise the / would land in another app.
+if hyprctl activewindow -j | grep -q '"class": "folio"'; then
+  exec wtype /
+fi
+echo '{"error": "Click the Folio window, then try again."}'
+exit 1

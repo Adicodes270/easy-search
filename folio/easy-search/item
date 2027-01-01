@@ -1,0 +1,3 @@
+#!/bin/sh
+# The one sidebar row; Folio takes rows only from a poll.
+echo '{"items":[{"id":"search","name":"easy-search","icon":"search.svg","open":{"run":["./search"]}}]}'

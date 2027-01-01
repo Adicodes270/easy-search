@@ -1,0 +1,50 @@
+#!/bin/bash
+# Usage: folio-plugin install|remove
+# Copies folio/easy-search to where Folio reads plugins, and takes the copy out again
+# once easy-search is disabled. A folder without the marker isn't ours: leave it alone.
+set -euo pipefail
+
+id=easy-search
+src="$(dirname "$(readlink -f "$0")")/folio/$id"
+plugins="${XDG_DATA_HOME:-$HOME/.local/share}/folio/plugins"
+dest="$plugins/$id"
+marker=.installed-by-omarchy
+shell_json="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json"
+
+ours() { [[ -f $dest/$marker && ! -L $dest ]]; }
+
+# Anything but a clear "no" counts as enabled, so a doubt never deletes.
+enabled() {
+  [[ $(jq --arg id "$id" 'any((.plugins // [])[]; (.id? // .) == $id and .enabled? != false)' "$shell_json" 2>/dev/null) != false ]]
+}
+
+main() {
+  case "${1:-}" in
+  install)
+    if [[ -e $dest || -L $dest ]] && ! ours; then
+      echo "$dest already exists and isn't from this plugin; leaving it alone" >&2
+      exit 1
+    fi
+    umask 022
+    mkdir -p "$plugins"
+    rm -rf "$dest"
+    cp -r "$src" "$dest"
+    # Folio skips plugins others can write to.
+    chmod -R go-w "$dest"
+    touch "$dest/$marker"
+    ;;
+  remove)
+    ours || exit 0
+    # The shell stops the service before it saves shell.json.
+    for _ in {1..12}; do
+      enabled || { rm -rf "$dest"; exit 0; }
+      sleep 0.25
+    done
+    ;;
+  *)
+    echo "usage: folio-plugin install|remove" >&2
+    exit 2
+    ;;
+  esac
+}
+main "$@"
