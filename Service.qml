@@ -6,5 +6,5 @@ FolioButton {
 
   glyph: "\u{F0349}"
   label: "Search"
-  onClicked: Quickshell.execDetached([decodeURIComponent(Qt.resolvedUrl("search").toString().replace(/^file:\/\//, ""))])
+  onClicked: Quickshell.execDetached([decodeURIComponent(Qt.resolvedUrl("search").toString().replace(/^file:\/\//, "")), panel.scale])
 }

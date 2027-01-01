@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "easy-search",
   "name": "easy-search",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Adicodes270",
   "license": "MIT",
-  "description": "A Search button on the top bar of Files (Folio) and its Open and Save dialogs. Click it to search the folder you're in and everything below it.",
+  "description": "A Search button on the top bar of Files (Folio) and its Open and Save dialogs. Click it to search the folder you're in and everything below it, and again to close the search.",
   "preview": "preview.png",
   "kinds": [
     "service"

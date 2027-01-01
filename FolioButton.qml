@@ -13,8 +13,8 @@ Item {
 
   property string glyph
   property string label
-  // How far the button's right edge is from the window's, at text size 12.
-  property int inset: 84
+  // 0 is the upper of the two places beside the path, 1 the lower.
+  property int slot: 0
   // The focused Files window or file dialog, or null.
   property var files: null
   readonly property alias panel: panel
@@ -60,30 +60,35 @@ Item {
     // Files keeps the keyboard, which the click's key presses go to.
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     anchors { top: true; left: true }
-    margins.left: root.files ? at[0] - screen.x + root.files.size[0] - Math.round(root.inset * scale) - implicitWidth : 0
-    margins.top: root.files ? at[1] - screen.y + Math.round((60 * scale - implicitHeight) / 2) : 0
-    implicitWidth: row.implicitWidth + Math.round(20 * scale)
-    implicitHeight: Math.round(30 * scale)
+    // Folio keeps 26 pixels free left of its path and search field, at any
+    // text size. Its bar is 60 high, and grows with the text.
+    margins.left: at[0] - screen.x + 2
+    margins.top: at[1] - screen.y + Math.round((root.slot ? 31 : 7) * scale)
+    implicitWidth: mouse.containsMouse ? row.implicitWidth + 12 : 23
+    implicitHeight: Math.round(22 * scale)
 
     Rectangle {
       anchors.fill: parent
       radius: Style.cornerRadius
-      color: mouse.containsMouse ? Qt.tint(Commons.Color.background, Qt.alpha(Commons.Color.accent, 0.25)) : Commons.Color.background
-      border.width: 1
-      border.color: mouse.containsMouse ? Commons.Color.accent : Qt.alpha(Commons.Color.foreground, 0.3)
+      color: mouse.containsMouse ? Qt.tint(Commons.Color.background, Qt.alpha(Commons.Color.accent, 0.25)) : "transparent"
+      border.width: mouse.containsMouse ? 1 : 0
+      border.color: Commons.Color.accent
 
       Row {
         id: row
-        anchors.centerIn: parent
+        anchors.verticalCenter: parent.verticalCenter
+        x: 4
         spacing: Math.round(7 * panel.scale)
         Repeater {
-          model: [root.glyph, root.label]
+          // The name shows while the pointer is on the button.
+          model: mouse.containsMouse ? [root.glyph, root.label] : [root.glyph]
           Text {
             required property string modelData
             text: modelData
             color: Commons.Color.foreground
             font.family: Style.font.family
-            font.pixelSize: Style.font.baseSize
+            font.pixelSize: Style.font.baseSize * (modelData === root.glyph ? 1.25 : 1)
+            anchors.verticalCenter: parent.verticalCenter
           }
         }
       }

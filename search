@@ -1,11 +1,29 @@
 #!/bin/sh
-# Folio has no command for its search, so press its shortcut, /, for the user.
-# Only while Folio has the keyboard: otherwise the / would land in another app.
-case "$(hyprctl activewindow -j | sed -n 's/^ *"class": "\(.*\)",$/\1/p')" in
-folio) exec wtype / ;;
-# The Open and Save dialog. Saving starts in the file name, where / does
-# nothing, so Tab leaves it first.
-folio-chooser) exec wtype -k Tab / ;;
+# Opens Folio's search, or closes it if it's open. $1 is the text scale.
+# Folio has no command for either, so this presses its shortcuts, and only
+# while Folio has the keyboard: otherwise they would land in another app.
+set -- "${1:-1}" $(hyprctl activewindow -j | jq -r '"\(.class) \(.at[0]) \(.at[1])"')
+
+# Nothing tells whether the search is open, so look: the field's top edge is a
+# line across the bar, 11 down. This reads one column of 16 pixels around it,
+# clear of the folder names, and keeps nothing.
+open() {
+  grim -s 1 -t ppm -g "$(($3 + 150)),$(($4 + 3)) 1x$(awk "BEGIN { print int(16 * $1) }")" - | tail -c +13 | od -An -v -tu1 -w3 |
+    awk 'NR > 1 { d = ($1 - r) ^ 2 + ($2 - g) ^ 2 + ($3 - b) ^ 2; if (d > 300) line = 1 } { r = $1; g = $2; b = $3 } END { exit !line }'
+}
+
+case "$2" in
+# / first puts the keyboard in the field, if it was in the results.
+folio) if open "$@"; then exec wtype / -s 60 -k Escape; else exec wtype /; fi ;;
+# The Open and Save dialog. Its keyboard may be in the file name, which must
+# not change: Ctrl+L goes to the path from anywhere, and Escape from there to
+# the files. Escape elsewhere could cancel the dialog, so closing empties the
+# field instead, and Down then leaves it.
+folio-chooser)
+  set -- "$@" -M ctrl -k l -m ctrl -s 60 -k Escape -s 60 /
+  if open "$@"; then set -- "$@" -s 60 -M ctrl -k a -m ctrl -k BackSpace -s 60 -k Down; fi
+  shift 4
+  exec wtype "$@" ;;
 esac
 echo "easy-search: Files does not have the keyboard" >&2
 exit 1
