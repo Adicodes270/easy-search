@@ -7,5 +7,5 @@ folio) exec wtype / ;;
 # nothing, so Tab leaves it first.
 folio-chooser) exec wtype -k Tab / ;;
 esac
-echo '{"error": "Click the Folio window, then try again."}'
+echo "easy-search: Files does not have the keyboard" >&2
 exit 1

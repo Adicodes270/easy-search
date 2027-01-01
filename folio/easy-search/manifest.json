@@ -1,6 +1,0 @@
-{
-  "folio": 1,
-  "requires": ["wtype", "hyprctl"],
-  "poll": { "command": ["./item"], "every": 86400 },
-  "section": { "title": "Search" }
-}
