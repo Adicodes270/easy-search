@@ -1,6 +1,6 @@
 # easy-search
 
-Adds an **easy-search** button to the sidebar of Files ([Folio](https://github.com/omacom/folio)), Omarchy's file manager. Click it to search the folder you're in and everything below it.
+Adds an **easy-search** button to the sidebar of Files ([Folio](https://github.com/omacom/folio)), Omarchy's file manager. Click it to search the folder you're in and everything below it. It also works in the Open and Save dialogs Files shows for other apps, such as when you attach a file.
 
 ![easy-search in Files](preview.png)
 
@@ -28,7 +28,7 @@ Omarchy with Files (Folio). It uses `wtype`, `hyprctl` and `jq`, which come with
 
 Files reads plugins from `~/.local/share/folio/plugins`, not from Omarchy's plugin folder. While easy-search is enabled, a small service copies `folio/easy-search` there; disabling or removing easy-search deletes that copy. It never replaces or deletes a folder it didn't create, and changes no settings.
 
-Folio has no command for opening its search, so the button types Folio's own shortcut, `/`, into the Files window, and only while that window is focused. It does nothing in Recents, where Files has no search.
+Folio has no command for opening its search, so the button types Folio's own shortcut, `/`, into the Files window or dialog, and only while it is focused. It does nothing in Recents, where Files has no search.
 
 `./test.sh` checks the install and removal in a temporary folder.
 

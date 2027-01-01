@@ -1,8 +1,11 @@
 #!/bin/sh
 # Folio has no command for its search, so press its shortcut, /, for the user.
 # Only while Folio has the keyboard: otherwise the / would land in another app.
-if hyprctl activewindow -j | grep -q '"class": "folio"'; then
-  exec wtype /
-fi
+case "$(hyprctl activewindow -j | sed -n 's/^ *"class": "\(.*\)",$/\1/p')" in
+folio) exec wtype / ;;
+# The Open and Save dialog. Saving starts in the file name, where / does
+# nothing, so Tab leaves it first.
+folio-chooser) exec wtype -k Tab / ;;
+esac
 echo '{"error": "Click the Folio window, then try again."}'
 exit 1

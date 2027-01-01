@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "easy-search",
   "name": "easy-search",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Adicodes270",
   "license": "MIT",
   "description": "Adds an easy-search button to the sidebar of Files (Folio). Click it to search the folder you're in and everything below it.",

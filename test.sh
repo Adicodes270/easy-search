@@ -17,4 +17,13 @@ echo '{"plugins":[]}' > "$json"; "$here/folio-plugin" remove; [[ ! -e $dest ]] |
 mkdir -p "$dest"; echo mine > "$dest/own"
 ! "$here/folio-plugin" install 2>/dev/null || fail "replaced someone else's folder"
 "$here/folio-plugin" remove; [[ -f $dest/own ]] || fail "deleted someone else's folder"
+# The keys easy-search presses in each window, with stand-ins for the desktop.
+mkdir "$tmp/bin"
+printf '#!/bin/sh\nprintf "{\\n    \\"class\\": \\"%%s\\",\\n}\\n" "$CLASS"\n' > "$tmp/bin/hyprctl"
+printf '#!/bin/sh\necho "$*"\n' > "$tmp/bin/wtype"
+chmod +x "$tmp/bin/"*
+keys() { CLASS=$1 PATH="$tmp/bin:$PATH" "$here/folio/$id/search"; }
+[[ $(keys folio) == "/" ]] || fail "search in Files"
+[[ $(keys folio-chooser) == "-k Tab /" ]] || fail "search in a dialog"
+[[ $(keys firefox || true) == *error* ]] || fail "typed into another app"
 echo "ok: $id"
